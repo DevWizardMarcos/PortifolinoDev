@@ -269,7 +269,7 @@
         onClick: onOpenTour,
         ref: tourTriggerRef,
         'aria-haspopup': 'dialog',
-      }, h('span', { 'aria-hidden': 'true' }, '◎'), memoriesFor(chapter).label)
+      }, memoriesFor(chapter).label)
     );
   }
 
@@ -655,6 +655,10 @@
       tourOpen && memoriesFor(chapter) && h(window.JourneyMemories, {
         data: memoriesFor(chapter).data,
         onClose: () => setTourOpen(false),
+        onNavigate: () => {
+          setTourOpen(false);
+          onNext();
+        },
         returnFocusRef: tourTriggerRef,
       })
     );

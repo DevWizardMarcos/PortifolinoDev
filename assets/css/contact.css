@@ -20,7 +20,7 @@
 .contact-desk { position: relative; padding: 35px 0; isolation: isolate; }
 .contact-parchment {
   position: relative; width: min(760px, calc(100% - 250px)); margin-left: auto;
-  padding: 55px 6% 32px; color: var(--contact-ink); isolation: isolate;
+  padding: 55px 6% 96px; color: var(--contact-ink); isolation: isolate;
 }
 .contact-parchment::before {
   content: ''; position: absolute; z-index: -1; inset: -18% 0 -10%;

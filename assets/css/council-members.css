@@ -49,9 +49,13 @@
 .council-modal__records strong { color: #f4e7d1; font: 700 .84rem Cinzel, serif; }
 .council-modal__records p { margin: .3rem 0; color: #b6a5a5; font: .8rem/1.55 Lora, serif; }
 .council-modal__records button { min-height: 40px; padding: .3rem .8rem; border: 1px solid var(--accent); color: var(--accent); background: transparent; font: 700 .62rem Cinzel, serif; cursor: pointer; }
-.council-modal__empty { margin: 0; padding: .9rem 1rem; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); color: #a69598; font: italic .8rem/1.6 Lora, serif; }
+.council-modal__empty { margin: 0; padding: .9rem 1rem; border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent); color: #f4e7d1; font: 500 .95rem/1.7 Lora, serif; background: rgba(255,255,255,.04); border-style: solid; border-color: color-mix(in srgb, var(--accent) 70%, transparent); }
 .council-modal__back { justify-self: start; min-height: 44px; padding: .6rem 1.2rem; border: 1px solid var(--accent); color: #120a12; background: var(--accent); font: 700 .7rem Cinzel, serif; letter-spacing: .06em; cursor: pointer; }
 .council-modal__back:hover { filter: brightness(1.12); }
+.council-modal__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.council-modal__nav { display: flex; gap: .5rem; }
+.council-modal__step { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--accent); color: var(--accent); background: transparent; font: 700 .7rem Cinzel, serif; letter-spacing: .06em; cursor: pointer; }
+.council-modal__step:hover, .council-modal__step:focus-visible { color: #120a12; background: var(--accent); }
 .council-modal button:focus-visible { outline: 2px solid #f4dfaa; outline-offset: 3px; }
 
 /* ---------- Faixa de conselheiros (celular) ---------- */
