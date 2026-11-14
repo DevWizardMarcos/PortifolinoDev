@@ -1,4 +1,4 @@
-// Memórias Interativas — modal imersivo com três abas (Memórias, Passeio pela escola [só desktop], Diário da Jornada).
+// Memórias Interativas — modal imersivo com momentos da trajetória e Diário da Jornada.
 // Recebe os dados de window.infinityMemories (ou de outro arquivo com a mesma estrutura) e expõe
 // window.JourneyMemories para o capítulo que o abre. O estado (aba, foto e ponto) sobrevive ao
 // fechamento, para que reabrir continue de onde o visitante parou.
@@ -8,117 +8,156 @@
   const h = window.React.createElement;
   const { useEffect, useRef, useState } = window.React;
   const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pad = number => String(number).padStart(2, '0');
   const TABS = [
-    { id: 'memories', label: 'Memórias', icon: '', mobileOnly: true },
-    { id: 'walk', label: 'Passeio pela escola', icon: '◎', desktopOnly: true },
-    { id: 'diary', label: 'Diário da Jornada', icon: '❦' },
+    { id: 'memories', label: 'Momentos' },
+    { id: 'diary', label: 'Diário da Jornada' },
   ];
   const saved = {};
 
-  // ---------- Memórias: galeria com pontos interativos ----------
-  function MemoryGallery({ data, index, setIndex, hotspotId, setHotspotId, detailRef }) {
-    const memory = data.memories[index];
-    const total = data.memories.length;
-    const hotspot = memory.hotspots.find(item => item.id === hotspotId) || null;
-    const diaryById = Object.fromEntries(data.diary.map(entry => [entry.id, entry]));
-    const related = (hotspot?.related || []).map(id => diaryById[id]).filter(Boolean);
-    const thumbsRef = useRef(null);
+  // ---------- Momentos: mural de polaroids ----------
+  // Cada momento é uma foto solta sobre o mural: dá para arrastar, e ao clicar a foto abre inteira,
+  // com a história ao lado. O momento aberto vive no estado do modal (hotspotId).
+  // Posições geradas conforme a quantidade de fotos, para nenhuma ficar escondida atrás de outra.
+  // Telas largas: duas fileiras (x/y em % da mesa). Celular estreito: duas colunas (mx/my).
+  const BOARD_TILT = [-6, 4, -3, 5, -5, 6];
+  function spread(count, from, to) {
+    return Array.from({ length: count }, (_, i) => (count === 1 ? (from + to) / 2 : from + (i * (to - from)) / (count - 1)));
+  }
+  function boardLayout(total) {
+    const topCount = total > 3 ? Math.ceil(total / 2) : total;
+    const xs = [...spread(topCount, 21, 79), ...spread(total - topCount, 33, 67)];
+    const rows = Math.ceil(total / 2);
+    return Array.from({ length: total }, (_, i) => {
+      const top = i < topCount;
+      const alone = total % 2 === 1 && i === total - 1;
+      const row = Math.floor(i / 2);
+      return {
+        x: xs[i],
+        y: total > 3 ? (top ? 35 : 67) : 50,
+        r: BOARD_TILT[i % BOARD_TILT.length],
+        mx: alone ? 50 : i % 2 === 0 ? 29 : 71,
+        my: rows === 1 ? 50 : 24 + (row * 52) / (rows - 1),
+      };
+    });
+  }
+  const MOBILE_QUERY = '(max-width: 620px)';
 
+  function MemoryBoard({ data, openId, open, close, onNavigate }) {
+    const moments = data.moments;
+    const layout = boardLayout(moments.length);
+    const boardRef = useRef(null);
+    const buttons = useRef({});
+    const drag = useRef(null);
+    const dragged = useRef(false);
+    const topZ = useRef(moments.length);
+    const lastOpen = useRef(openId);
+    const [offsets, setOffsets] = useState({});
+    const [zs, setZs] = useState({});
+    const [hint, setHint] = useState(true);
+    const openIndex = moments.findIndex(item => item.id === openId);
+
+    // Ao fechar um momento, o foco volta para a polaroid que estava aberta.
     useEffect(() => {
-      thumbsRef.current?.querySelector('[aria-current="true"]')
-        ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    }, [index]);
+      if (!openId && lastOpen.current) buttons.current[lastOpen.current]?.focus({ preventScroll: true });
+      lastOpen.current = openId;
+    }, [openId]);
 
-    function go(step) {
-      setIndex((index + step + total) % total);
+    function bringFront(id) {
+      topZ.current += 1;
+      setZs(current => ({ ...current, [id]: topZ.current }));
     }
 
-    return h('div', { className: 'journey-memories__gallery' },
-      h('div', { className: 'journey-memories__viewer' },
-        h('figure', { className: 'journey-memories__figure' },
-          h('div', {
-            className: 'journey-memories__stage',
-            key: memory.id,
-            style: { '--ratio': `${memory.width} / ${memory.height}`, '--ratio-num': memory.width / memory.height },
+    function onPointerDown(event, id) {
+      if (event.button !== 0) return;
+      const offset = offsets[id] || { x: 0, y: 0 };
+      drag.current = { id, sx: event.clientX, sy: event.clientY, ox: offset.x, oy: offset.y, index: moments.findIndex(item => item.id === id), moved: false };
+      dragged.current = false;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      bringFront(id);
+      setHint(false);
+    }
+    function onPointerMove(event) {
+      const d = drag.current;
+      if (!d) return;
+      const dx = event.clientX - d.sx;
+      const dy = event.clientY - d.sy;
+      if (!d.moved && Math.hypot(dx, dy) < 6) return;
+      d.moved = true;
+      dragged.current = true;
+      // Mantém o centro da foto dentro da mesa.
+      const rect = boardRef.current.getBoundingClientRect();
+      const place = layout[d.index];
+      const mobile = window.matchMedia(MOBILE_QUERY).matches;
+      const cx = ((mobile ? place.mx : place.x) / 100) * rect.width;
+      const cy = ((mobile ? place.my : place.y) / 100) * rect.height;
+      const x = Math.min(rect.width - cx, Math.max(-cx, d.ox + dx));
+      const y = Math.min(rect.height - cy, Math.max(-cy, d.oy + dy));
+      setOffsets(current => ({ ...current, [d.id]: { x, y } }));
+    }
+    function onPointerUp() { drag.current = null; }
+    function onClick(id) {
+      // O clique que encerra um arrasto não abre a foto.
+      if (dragged.current) { dragged.current = false; return; }
+      open(id);
+    }
+
+    const memory = openIndex >= 0 ? moments[openIndex] : null;
+    const step = delta => open(moments[(openIndex + delta + moments.length) % moments.length].id);
+
+    return h('div', { className: 'journey-memories__gallery journey-board', ref: boardRef },
+      moments.map((item, itemIndex) => {
+        const place = layout[itemIndex];
+        const offset = offsets[item.id] || { x: 0, y: 0 };
+        return h('button', {
+          key: item.id,
+          type: 'button',
+          ref: element => { buttons.current[item.id] = element; },
+          className: `journey-board__polaroid${item.images.length > 1 ? ' is-pair' : ''}${drag.current?.id === item.id && drag.current.moved ? ' is-dragging' : ''}`,
+          style: {
+            '--x': place.x, '--y': place.y, '--mx': place.mx, '--my': place.my, '--r': `${place.r}deg`,
+            '--dx': `${offset.x}px`, '--dy': `${offset.y}px`, zIndex: zs[item.id] || itemIndex + 1,
           },
-            h('img', {
-              src: memory.src,
-              srcSet: memory.srcSmall ? `${memory.srcSmall} 800w, ${memory.src} ${memory.width}w` : undefined,
-              sizes: memory.srcSmall ? '(max-width: 900px) 100vw, 70vw' : undefined,
-              alt: memory.alt,
-              width: memory.width,
-              height: memory.height,
-              decoding: 'async',
-              draggable: false,
-            }),
-            memory.hotspots.map(item => h('button', {
-              key: item.id,
-              type: 'button',
-              className: `journey-memories__hotspot${item.id === hotspotId ? ' is-active' : ''}`,
-              style: { left: `${item.x}%`, top: `${item.y}%` },
-              'aria-label': `Ponto de memória: ${item.title}`,
-              'aria-expanded': item.id === hotspotId,
-              'aria-controls': 'journey-memories-detail',
-              onClick: () => setHotspotId(item.id === hotspotId ? null : item.id),
-            }, h('span', { 'aria-hidden': 'true' })))
-          ),
-          h('figcaption', { className: 'journey-memories__caption' },
-            h('span', null, `${pad(index + 1)} / ${pad(total)}`),
-            h('strong', null, memory.title),
-            h('em', null, memory.caption)
-          )
+          'aria-label': `${item.title}. Abrir esta memória`,
+          onPointerDown: event => onPointerDown(event, item.id),
+          onPointerMove,
+          onPointerUp,
+          onPointerCancel: onPointerUp,
+          onClick: () => onClick(item.id),
+        },
+          h('span', { className: 'journey-board__photo' },
+            item.images.map(image => h('img', { key: image.src, src: image.src, alt: '', decoding: 'async', draggable: false }))),
+          h('span', { className: 'journey-board__label' }, item.title)
+        );
+      }),
+      hint && !memory && h('p', { className: 'journey-board__hint', 'aria-hidden': 'true' },
+        'Arraste as fotos pela mesa · clique para ver a foto inteira e a história'),
+      memory && h(BoardZoom, { key: memory.id, memory, step, close, onNavigate, multiple: moments.length > 1 })
+    );
+  }
+
+  function BoardZoom({ memory, step, close, onNavigate, multiple }) {
+    const closeRef = useRef(null);
+    useEffect(() => { closeRef.current?.focus({ preventScroll: true }); }, []);
+
+    // A foto aparece inteira, sem cortes, e a história fica ao lado, como nos outros modais.
+    return h('div', { className: 'journey-board__zoom', onClick: event => { if (event.target === event.currentTarget) close(); } },
+      h('article', { className: 'journey-board__open', 'aria-label': memory.title },
+        h('figure', { className: 'journey-board__frame' },
+          memory.images.map(image => h('img', { key: image.src, src: image.src, alt: image.alt, decoding: 'async', draggable: false }))
         ),
-        h('div', { className: 'journey-memories__arrows' },
-          h('button', { type: 'button', onClick: () => go(-1), 'aria-label': 'Fotografia anterior' }, '←'),
-          h('button', { type: 'button', onClick: () => go(1), 'aria-label': 'Próxima fotografia' }, '→')
+        h('div', { className: 'journey-board__story' },
+          h('span', { className: 'journey-moments__period' }, memory.period),
+          h('h4', null, memory.title),
+          h('p', null, memory.caption),
+          memory.cta.external
+            ? h('a', { className: 'journey-moments__cta', href: memory.cta.href, target: '_blank', rel: 'noopener noreferrer' }, memory.cta.label)
+            : h('button', { type: 'button', className: 'journey-moments__cta', onClick: onNavigate }, memory.cta.label)
         )
       ),
-      h('aside', {
-        className: 'journey-memories__detail',
-        id: 'journey-memories-detail',
-        'aria-live': 'polite',
-      },
-        hotspot
-          ? h('div', { key: hotspot.id, className: 'journey-memories__detail-body' },
-            h('span', { className: 'journey-memories__kicker' }, memory.title),
-            h('h4', { ref: detailRef, tabIndex: -1 }, hotspot.title),
-            h('p', null, hotspot.description),
-            related.length > 0 && h('section', { className: 'journey-memories__related' },
-              h('h5', null, 'Acontecimentos relacionados'),
-              h('ul', null, related.map(entry => h('li', { key: entry.id },
-                h('small', null, entry.period),
-                h('strong', null, entry.title),
-                h('p', null, entry.description)
-              )))
-            ),
-            h('button', {
-              type: 'button',
-              className: 'is-quiet',
-              onClick: event => {
-                event.currentTarget.closest('.journey-memories__gallery')
-                  ?.querySelector('.journey-memories__hotspot.is-active')?.focus({ preventScroll: true });
-                setHotspotId(null);
-              },
-            }, 'Fechar ponto')
-          )
-          : h('div', { key: 'hint', className: 'journey-memories__detail-body is-hint' },
-            h('span', { className: 'journey-memories__kicker' }, memory.title),
-            h('p', null, memory.caption),
-            h('p', { className: 'journey-memories__tip' },
-              `Toque nos ${memory.hotspots.length} pontos luminosos da fotografia para revelar suas memórias. Use ← e → para trocar de fotografia.`)
-          ),
-        h('p', { className: 'journey-memories__credit' }, data.credit)
-      ),
-      h('ol', { className: 'journey-memories__thumbs', ref: thumbsRef, 'aria-label': 'Fotografias' },
-        data.memories.map((item, itemIndex) => h('li', { key: item.id },
-          h('button', {
-            type: 'button',
-            'aria-current': itemIndex === index ? 'true' : undefined,
-            'aria-label': `${itemIndex + 1}. ${item.title}`,
-            onClick: () => setIndex(itemIndex),
-          }, h('img', { src: item.srcSmall || item.src, alt: '', loading: 'lazy', decoding: 'async', width: 120, height: 68 }))
-        ))
+      h('div', { className: 'journey-board__zoom-bar' },
+        multiple && h('button', { type: 'button', onClick: () => step(-1), 'aria-label': 'Foto anterior' }, '←'),
+        h('button', { type: 'button', className: 'is-close', ref: closeRef, onClick: close }, 'Voltar ao mural'),
+        multiple && h('button', { type: 'button', onClick: () => step(1), 'aria-label': 'Próxima foto' }, '→')
       )
     );
   }
@@ -400,12 +439,6 @@
         ),
         h('div', { className: 'journey-memories__walk-shade', 'aria-hidden': 'true' })
       ),
-      h('div', { className: 'journey-memories__walk-info', key: `info-${place.id}` },
-        h('span', null, `${pad(index + 1)} / ${pad(total)}`),
-        h('strong', null, place.title),
-        h('em', null, place.caption),
-        h('small', null, data.period || '')
-      ),
       h('ol', { className: 'journey-memories__walk-map', 'aria-label': 'Percurso pela escola' },
         places.map((item, itemIndex) => h('li', { key: item.id },
           h('button', {
@@ -449,19 +482,17 @@
   }
 
   // ---------- Modal ----------
-  function JourneyMemories({ data, onClose, returnFocusRef }) {
+  function JourneyMemories({ data, onClose, onNavigate, returnFocusRef }) {
     const key = data.title;
     const state = saved[key] || { tab: 'memories', index: 0, hotspot: null };
     const desktop = useDesktop();
     const [tabState, setTab] = useState(state.tab);
-    // No desktop o Passeio substitui as Memórias; no celular/tablet só as Memórias existem.
     const tabs = TABS.filter(item => desktop ? !item.mobileOnly : !item.desktopOnly);
     const tab = tabs.some(item => item.id === tabState) ? tabState : tabs[0].id;
     const [index, setIndexState] = useState(state.index);
-    const [hotspotId, setHotspotId] = useState(state.hotspot);
+    const [hotspotId, setHotspotId] = useState(null);
     const dialogRef = useRef(null);
     const closeRef = useRef(null);
-    const detailRef = useRef(null);
     const walkControlsRef = useRef(null);
     const live = useRef({});
     live.current = { tab, index, hotspotId, onClose };
@@ -477,33 +508,14 @@
       if (focus) requestAnimationFrame(() => dialogRef.current?.querySelector(`#journey-memories-tab-${id}`)?.focus());
     }
 
-    // Ao abrir um ponto, o foco vai para o título do detalhe (leitores de tela anunciam o conteúdo).
-    useEffect(() => {
-      if (!hotspotId || !detailRef.current) return;
-      detailRef.current.focus({ preventScroll: true });
-      // No mobile o detalhe fica abaixo da foto: traz o texto para a vista.
-      if (window.matchMedia('(max-width: 900px)').matches) {
-        detailRef.current.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      }
-    }, [hotspotId]);
-
-    // Pré-carrega a fotografia seguinte para que a navegação seja imediata.
-    useEffect(() => {
-      const next = data.memories[(index + 1) % data.memories.length];
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = next.srcSmall && window.innerWidth <= 900 ? next.srcSmall : next.src;
-    }, [index]);
-
     useEffect(() => {
       closeRef.current?.focus({ preventScroll: true });
       function handleKeydown(event) {
         const { tab: currentTab, index: currentIndex, hotspotId: currentHotspot } = live.current;
         if (event.key === 'Escape') {
           event.preventDefault();
-          // Primeiro Escape fecha o ponto aberto e devolve o foco a ele; o segundo fecha o modal.
+          // Primeiro Escape devolve a foto ao mural; o segundo fecha o modal.
           if (currentTab === 'memories' && currentHotspot) {
-            dialogRef.current?.querySelector('.journey-memories__hotspot.is-active')?.focus({ preventScroll: true });
             setHotspotId(null);
             return;
           }
@@ -514,11 +526,12 @@
         const typing = tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA';
         if (!typing && !event.altKey && !event.ctrlKey && !event.metaKey) {
           const arrow = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-          if (currentTab === 'memories' && arrow) {
+          // Com uma foto aberta, as setas passam para a anterior/próxima do mural.
+          if (currentTab === 'memories' && arrow && currentHotspot) {
             event.preventDefault();
-            const total = data.memories.length;
-            setIndexState((currentIndex + arrow + total) % total);
-            setHotspotId(null);
+            const total = data.moments.length;
+            const at = data.moments.findIndex(item => item.id === currentHotspot);
+            setHotspotId(data.moments[(at + arrow + total) % total].id);
             return;
           }
           if (currentTab === 'walk' && walkControlsRef.current) {
@@ -601,7 +614,7 @@
               'aria-controls': 'journey-memories-panel',
               tabIndex: tab === item.id ? 0 : -1,
               onClick: () => selectTab(item.id),
-            }, h('span', { 'aria-hidden': 'true' }, item.icon), item.label))
+            }, item.label))
           ),
           h('button', {
             type: 'button',
@@ -617,13 +630,12 @@
           role: 'tabpanel',
           'aria-labelledby': `journey-memories-tab-${tab}`,
         },
-          tab === 'memories' && h(MemoryGallery, {
+          tab === 'memories' && h(MemoryBoard, {
             data,
-            index,
-            setIndex,
-            hotspotId,
-            setHotspotId,
-            detailRef,
+            openId: hotspotId,
+            open: setHotspotId,
+            close: () => setHotspotId(null),
+            onNavigate,
           }),
           tab === 'walk' && h(MemoryWalk, { data, index, setIndex, controlsRef: walkControlsRef }),
           tab === 'diary' && h(MemoryDiary, { diary: data.diary })

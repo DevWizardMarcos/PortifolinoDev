@@ -1,8 +1,8 @@
 // Memórias Interativas — Infinity School (capítulo "A Torre do Saber").
 // Para editar o conteúdo, altere apenas este arquivo. Estrutura:
 //   diary     — registros da trajetória, em ordem cronológica: { id, period, title, description }
-//   memories  — fotografias reais: { id, title, caption, src, srcSmall?, width, height, alt, hotspots }
-//               hotspots: { id, x, y (em % da imagem), title, description, related: [ids do diário] }
+//   moments   — momentos reais: { id, period, title, caption, images, cta }
+//   memories  — acervo histórico do antigo passeio interno (mantido como fonte de referência)
 //   tour      — Tour 360° com Marzipano (gratuito, sem chave de API):
 //               panoramas: { id, title, src (imagem equiretangular local), yaw?, pitch?, fov?,
 //                            links: [{ target, yaw, pitch, label? }] } — yaw/pitch em radianos.
@@ -29,37 +29,125 @@ return {
       id: 'aluno',
       period: '2022',
       title: 'O ingresso como aluno',
-      description: 'Início do curso técnico da Infinity School, em Belo Horizonte, enquanto a MS Negócios dava os primeiros passos.',
+      description: 'Início do curso técnico da Infinity School, em Belo Horizonte, o começo de uma trajetória de aluno a líder.',
     },
     {
       id: 'monitor-estagiario',
-      period: 'nov. 2024 – abr. 2025',
-      title: 'Monitor Estagiário Dev',
-      description: 'Suporte aos instrutores, mentoria personalizada a alunos, contribuição no currículo e orientação em projetos front-end e back-end.',
+      period: 'nov. 2024 – mai. 2025',
+      title: 'Monitor de Desenvolvimento (Estágio)',
+      description: 'Suporte técnico a alunos em JavaScript, Python e Git e acompanhamento de projetos práticos do início ao fim.',
     },
     {
       id: 'monitor-lider',
-      period: 'abr. 2025 – presente',
-      title: 'Monitor PJ Líder / Sênior',
-      description: 'Liderança do suporte técnico e pedagógico, desenvolvimento de sistemas web, APIs e automações e mentoria de alunos em projetos finais. Suporte integral aos cursos Seja Full-Stack, Data Analytics, Data Science e AI / Automação do Zero.',
+      period: 'abr. 2025 – out. 2026',
+      title: 'Desenvolvedor Front-End (PJ)',
+      description: 'Interfaces web com React e JavaScript em ambiente colaborativo, Git/GitHub com code review e avaliação técnica de projetos web, apoiando a integração com os times de back-end.',
     },
     {
       id: 'formacao',
       period: '2025 – 2026',
       title: 'Formar pessoas',
-      description: 'Mais de 100 alunos formados com acompanhamento direto e mais de 20 workshops e 10 minicursos organizados por mês.',
+      description: 'Mais de 100 alunos orientados, mais de 50 projetos finais avaliados, mais de 80 aulas e workshops conduzidos e mais de 50 materiais técnicos desenvolvidos.',
     },
     {
       id: 'lideranca',
       period: '2025 – 2026',
-      title: 'A trilha da liderança',
-      description: 'De aluno a monitor, professor de programação, líder de monitoria Dev, líder de projetos (incluindo Hackathons), líder de instrutores e líder de professores.',
+      title: 'Líder de Instrutores',
+      description: 'De aluno a monitor, de monitor a desenvolvedor front-end e, por fim, líder de mais de 20 instrutores de programação web e mentor de programação (ago. 2025 – out. 2026).',
     },
     {
       id: 'sistemas',
       period: '2025 – 2026',
       title: 'Sistemas para a escola',
       description: 'Behorner-Control, para o controle centralizado dos laboratórios (em desenvolvimento), e a landing page do evento Infinity Open, com programação e inscrição via WhatsApp.',
+    },
+  ],
+
+  moments: [
+    {
+      id: 'limite-hax',
+      period: 'Hackathon City',
+      title: 'Limite Hax',
+      caption: 'Uma das duas equipes que acompanhei no Hackathon City. Do primeiro rascunho à apresentação final, foi uma jornada de colaboração, código e aprendizado, contada em detalhes no artigo que publiquei no LinkedIn.',
+      images: [
+        {
+          src: 'assets/img/Lembranças Infinty School/Limite Hax.jfif',
+          alt: 'Equipe Limite Hax reunida na Infinity School durante o Hackathon City.',
+        },
+      ],
+      cta: {
+        label: 'Ver a publicação no LinkedIn',
+        href: 'https://www.linkedin.com/pulse/jornada-para-hackathon-city-marcos-paulo-sim%C3%B5es-vbmrf/',
+        external: true,
+      },
+    },
+    {
+      id: 'dev',
+      period: 'Hackathon City',
+      title: 'D.E.V',
+      caption: 'A segunda equipe da mesma jornada no Hackathon City: outro time, outra ideia e o mesmo desafio de transformar código em solução. A história completa está no artigo que publiquei no LinkedIn.',
+      images: [
+        {
+          src: 'assets/img/Lembranças Infinty School/D.E.V.jfif',
+          alt: 'Equipe D.E.V reunida na Infinity School durante o Hackathon City.',
+        },
+      ],
+      cta: {
+        label: 'Ver a publicação no LinkedIn',
+        href: 'https://www.linkedin.com/pulse/jornada-para-hackathon-city-marcos-paulo-sim%C3%B5es-vbmrf/',
+        external: true,
+      },
+    },
+    {
+      id: 'hallowinit',
+      period: 'Hallowinit',
+      title: 'Uma noite fora do código',
+      caption: 'O Hallowinit é a festa de Halloween da Infinity School, realizada todos os anos. Por uma noite, alunos, monitores e instrutores trocam as telas por fantasias, encontros e boas histórias, e esse é o meu registro de uma dessas edições.',
+      images: [
+        {
+          src: 'assets/img/Lembranças Infinty School/hallowinit.PNG',
+          alt: 'Marcos fantasiado diante de um espelho durante o Hallowinit na Infinity School.',
+        },
+      ],
+      cta: {
+        label: 'Ver o Hallowinit no LinkedIn',
+        href: 'https://www.linkedin.com/feed/update/urn:li:activity:7386571086219448320/',
+        external: true,
+      },
+    },
+    {
+      id: 'equipe-infinity',
+      period: 'Infinity School',
+      title: 'Equipe Infinity',
+      caption: 'Alunos, monitores e instrutores reunidos no salão da escola: o time que faz a Infinity acontecer. Nossa antiga coordenadora registrou esse carinho em uma publicação no LinkedIn.',
+      images: [
+        {
+          src: 'assets/img/Lembranças Infinty School/familty.jfif',
+          alt: 'Grupo de alunos, monitores e instrutores posando juntos no salão da Infinity School, sob luzes roxas e âmbar.',
+        },
+      ],
+      cta: {
+        label: 'Ver a publicação no LinkedIn',
+        href: 'https://lnkd.in/p/d_amHD5a',
+        external: true,
+      },
+    },
+    {
+      id: 'chamado-lideranca',
+      period: 'A jornada continua',
+      title: 'Mais aulas, projetos e momentos',
+      caption: 'A passagem pela Infinity também se tornou liderança, formação de pessoas e construção de novos caminhos.',
+      images: [
+        {
+          src: 'assets/img/Jornada/entrando na infinity.webp',
+          alt: 'Avatar de Marcos entrando na Infinity School sob luzes roxas e douradas.',
+        },
+      ],
+      cta: {
+        label: 'Ir para O Chamado da Liderança',
+        href: '#capitulo-2025',
+        external: false,
+      },
     },
   ],
 

@@ -248,7 +248,7 @@
   z-index: 2;
   bottom: 1rem;
   left: 50%;
-  color: #8d795c;
+  color: #5e4a30;
   font:
     700 0.58rem/1 Cinzel,
     serif;
@@ -323,7 +323,7 @@
 .book-tabs button span {
   display: block;
   margin-bottom: 0.2rem;
-  color: #8b704d;
+  color: #5c4426;
   font-size: 0.46rem;
   letter-spacing: 0.16em;
 }
@@ -425,14 +425,14 @@
   text-transform: uppercase;
 }
 .book-art-fallback small {
-  color: #816e52;
+  color: #54402a;
   font:
     italic 400 0.7rem/1.2 Lora,
     serif;
 }
 .book-art-frame figcaption {
   margin-top: 0.38rem;
-  color: #79664c;
+  color: #4f3d28;
   font:
     italic 400 0.6rem/1.2 Lora,
     serif;
@@ -470,7 +470,7 @@
 .identity-inscription q {
   max-width: 35ch;
   margin: auto;
-  color: #6e5b43;
+  color: #46361f;
   font:
     italic 400 0.82rem/1.55 Lora,
     serif;
@@ -525,7 +525,7 @@
 .feature-register p,
 .contributor-record p {
   margin: 0;
-  color: #66543e;
+  color: #41301f;
   font-size: 0.78rem;
   line-height: 1.55;
 }
@@ -535,7 +535,7 @@
   justify-content: flex-end;
   gap: 0.75rem;
   margin: 1.1rem 1.1rem 1.65rem 0;
-  color: #765f44;
+  color: #4b3a25;
   transform: translateY(-1rem);
 }
 .relic-signature span {
@@ -586,7 +586,7 @@
 }
 .margin-note {
   margin: 0.8rem 0 0;
-  color: #826e51;
+  color: #55422b;
   font:
     italic 400 0.68rem/1.45 Lora,
     serif;
@@ -652,7 +652,7 @@
     serif;
 }
 .tech-entry small {
-  color: #6e5b43;
+  color: #46361f;
   font-size: 0.7rem;
   line-height: 1.35;
 }
@@ -686,7 +686,7 @@
 .architecture-node text {
   fill: #3a2a1d;
   font:
-    700 18px Cinzel,
+    700 16px Cinzel,
     serif;
 }
 .architecture-diagram.architecture-diagram--expanded {
@@ -701,13 +701,13 @@
 }
 .architecture-summary {
   margin: 0 0 1.5rem;
-  color: #66543e;
+  color: #41301f;
   font-size: 0.82rem;
   line-height: 1.7;
 }
 .architecture-description {
   margin: 0.4rem 0 0;
-  color: #66543e;
+  color: #41301f;
   font-size: 0.76rem;
   line-height: 1.6;
 }
@@ -781,7 +781,7 @@
   min-height: 330px;
   padding: 2rem;
   border: 1px solid rgba(78, 54, 30, 0.28);
-  color: #715d43;
+  color: #47361f;
   background: radial-gradient(circle, rgba(116, 79, 38, 0.09), transparent 65%);
   text-align: center;
 }
@@ -844,6 +844,11 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.contributor-seal--symbol img {
+  object-fit: contain;
+  padding: 0.28rem;
 }
 .contributor-record strong {
   color: #735b3e;
@@ -1130,4 +1135,41 @@
   .file-register a {
     transition: none;
   }
+}
+
+/* Vários criadores: retratos lado a lado com o nome. */
+.contributors-portraits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.2rem;
+  margin-bottom: 1.1rem;
+}
+.contributors-portraits .contributors-portrait {
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: clamp(6rem, 11vw, 8.5rem);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  aspect-ratio: auto;
+}
+.contributors-portraits .contributors-portrait img {
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border: 1px solid var(--book-accent);
+  background: rgba(109, 74, 35, 0.08);
+  box-shadow: 0 0 0 4px rgba(116, 79, 38, 0.12);
+}
+.contributors-portraits figcaption {
+  color: #463326;
+  font: 700 0.64rem/1.3 Cinzel, serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }

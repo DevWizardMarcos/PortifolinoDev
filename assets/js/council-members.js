@@ -138,8 +138,12 @@
         : h('p', { className: 'council-modal__empty' }, 'Os registros profissionais e depoimentos autorizados deste conselheiro serão guardados aqui. Nenhum relato foi inventado para preencher este espaço.'));
   }
 
-  function CouncilMemberModal({ member, records, onClose, onOpenRecord, backRef }) {
+  function CouncilMemberModal({ member, records, onClose, onOpenRecord, onNavigate, backRef }) {
     const ref = useRef(null);
+    const roster = config.members.filter(isReady);
+    const at = roster.findIndex(item => item.id === member.id);
+    const prev = roster.length > 1 && at >= 0 ? roster[(at - 1 + roster.length) % roster.length] : null;
+    const next = roster.length > 1 && at >= 0 ? roster[(at + 1) % roster.length] : null;
     useLayerFocus(ref, '.council-modal__close');
     useBackHandler(backRef, () => { onClose(); return true; });
     useLayoutEffect(() => {
@@ -174,7 +178,11 @@
             h(CouncilMemberBiography, { member }),
             h(CouncilMemberSkills, { member }),
             h(CouncilMemberRecords, { member, records, onOpenRecord }),
-            h('button', { type: 'button', className: 'council-modal__back council-modal__reveal', onClick: onClose }, '← Voltar ao Conselho'))))
+            h('div', { className: 'council-modal__actions council-modal__reveal' },
+              h('button', { type: 'button', className: 'council-modal__back', onClick: onClose }, '← Voltar ao Conselho'),
+              onNavigate && prev && next && h('div', { className: 'council-modal__nav', role: 'group', 'aria-label': 'Navegar entre conselheiros' },
+                h('button', { type: 'button', className: 'council-modal__step', onClick: () => onNavigate(prev.id), 'aria-label': `Conselheiro anterior: ${prev.name}` }, '‹ Anterior'),
+                h('button', { type: 'button', className: 'council-modal__step', onClick: () => onNavigate(next.id), 'aria-label': `Próximo conselheiro: ${next.name}` }, 'Próximo ›'))))))
     );
     return host ? window.ReactDOM.createPortal(node, host) : node;
   }

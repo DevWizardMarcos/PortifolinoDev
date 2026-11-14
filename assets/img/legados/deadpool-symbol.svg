@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Símbolo inspirado na máscara do Deadpool</title>
+  <circle cx="64" cy="64" r="58" fill="#b51f2e" stroke="#171216" stroke-width="8"/>
+  <path d="M64 10v108M18 91C29 54 42 30 64 12M110 91C99 54 86 30 64 12" fill="none" stroke="#171216" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M31 55c14 2 23 11 25 29-14 5-25-1-31-17 0-5 2-9 6-12Zm66 0c-14 2-23 11-25 29 14 5 25-1 31-17 0-5-2-9-6-12Z" fill="#f5eee2" stroke="#171216" stroke-width="5"/>
+</svg>

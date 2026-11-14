@@ -107,10 +107,12 @@
 .voice-evolution strong { font: 700 .68rem Cinzel,serif; letter-spacing: .05em; }
 .voice-evolution span { font: .82rem/1.55 Lora,serif; }
 .voice-markers { margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid rgba(124,75,45,.4); }
-.voice-markers p { margin: 0 0 .4rem; color: #7c4b2d; font: 700 .62rem Cinzel,serif; letter-spacing: .08em; text-transform: uppercase; }
+.voice-markers p { margin: 0 0 .4rem; color: #3a150f; font: 800 .7rem Cinzel,serif; letter-spacing: .08em; text-transform: uppercase; }
 .voice-markers ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .voice-markers button, .voice-book__controls button, .voice-book__actions button { padding: .4rem .8rem; border: 1px solid rgba(216,182,108,.4); color: #ead5a6; background: #1c1019; font: 700 .64rem Cinzel,serif; }
-.voice-markers button { min-height: 38px; border-color: #7c4b2d; color: #3b211d; background: rgba(91,28,44,.1); }
+.voice-markers ul { flex-direction: column; flex-wrap: nowrap; gap: .3rem; }
+.voice-markers button { width: 100%; min-height: 44px; padding: .5rem .8rem; border: 0; border-left: 3px solid #5b1c2c; border-radius: 3px; color: #0d0403; background: rgba(91,28,44,.08); font: 800 .8rem/1.3 Cinzel,serif; text-align: left; text-transform: uppercase; letter-spacing: .02em; transition: background 180ms ease; }
+.voice-markers button:hover, .voice-markers button:focus-visible { background: rgba(91,28,44,.18); }
 .voice-book__controls { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: .9rem; }
 .voice-book__counter { padding: .3rem .8rem; border: 1px solid rgba(90,58,28,.7); border-radius: 2px; color: #24120b; background: linear-gradient(#e6d3a6, #cdb581); box-shadow: inset 0 0 0 1px rgba(255,244,214,.35); font: 700 .7rem Cinzel,serif; letter-spacing: .04em; }
 .voice-book__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .5rem; }
