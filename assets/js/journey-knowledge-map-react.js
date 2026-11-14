@@ -70,7 +70,7 @@
       setMorphPaused(false);
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
       setOutgoing({ src: last.src, key: last.sceneKey });
-      const timer = window.setTimeout(() => setOutgoing(null), 950);
+      const timer = window.setTimeout(() => setOutgoing(null), 720);
       return () => window.clearTimeout(timer);
     }, [sceneKey]);
     return h('figure', { className: `atlas-gallery__art${outgoing ? ' is-turning' : ''}${morph ? ' has-morph' : ''}${sequence ? ' has-sequence' : ''}${morphPaused ? ' is-morph-paused' : ''}`, style: { '--atlas-dir': direction, aspectRatio: aspectRatio || '3 / 4' } },
@@ -117,7 +117,7 @@
     );
   }
 
-  function ChronicleView({ region, index, onChange, onRegion, onAtlas }) {
+  function ChronicleView({ region, index, prevRegion, nextRegion, onStep, onRegion, onAtlas }) {
     const chronicle = region.chronicles[index];
     // O sentido só muda quando a crônica muda, para não inverter a animação em re-renderizações.
     const navRef = useRef({ index, direction: 1 });
@@ -152,9 +152,9 @@
           )
           : h('p', { className: 'atlas-material__pending' }, 'Material original ainda não disponibilizado.'),
         h('nav', { className: 'atlas-sequence', 'aria-label': 'Navegação entre crônicas' },
-          h('button', { type: 'button', disabled: index === 0, onClick: () => onChange(index - 1) }, '← Anterior'),
+          h('button', { type: 'button', disabled: index === 0 && !prevRegion, onClick: () => onStep(-1) }, index === 0 ? '← Região anterior' : '← Anterior'),
           h('span', null, `${index + 1} / ${region.chronicles.length}`),
-          h('button', { type: 'button', disabled: index === region.chronicles.length - 1, onClick: () => onChange(index + 1) }, 'Próxima →')
+          h('button', { type: 'button', disabled: index === region.chronicles.length - 1 && !nextRegion, onClick: () => onStep(1) }, index === region.chronicles.length - 1 ? 'Próxima região →' : 'Próxima →')
         )
       )
     );
@@ -177,14 +177,25 @@
       if (transitioning) return;
       setTransitioning(true); focusRef.current = focusId; update();
       window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setTransitioning(false), 430);
+      timerRef.current = window.setTimeout(() => setTransitioning(false), 340);
     }
     function showAtlas() { transition(() => { setChronicleIndex(null); setRegionId(null); }, 'atlas-modal-title'); }
     function showRegion(id = regionId) { transition(() => { setChronicleIndex(null); setRegionId(id); }, 'atlas-region-title'); }
-    function showChronicle(index) {
-      const id = region.chronicles[index].id;
+    function showChronicle(index, target = region) {
+      const id = target.chronicles[index].id;
       setVisited(current => { const next = new Set(current); next.add(id); safeSave(data.storageKey, [...next]); return next; });
-      transition(() => setChronicleIndex(index), 'atlas-chronicle-title');
+      transition(() => { setRegionId(target.id); setChronicleIndex(index); }, 'atlas-chronicle-title');
+    }
+    // As crônicas seguem em sequência pelas regiões: depois da última de uma região vem a primeira da próxima.
+    const regionOrder = data.regions.filter(item => item.chronicles.length);
+    const regionAt = region ? regionOrder.indexOf(region) : -1;
+    const prevRegion = regionOrder[regionAt - 1] || null;
+    const nextRegion = regionOrder[regionAt + 1] || null;
+    function stepChronicle(delta) {
+      const next = chronicleIndex + delta;
+      if (next >= 0 && next < region.chronicles.length) return showChronicle(next);
+      const target = delta > 0 ? nextRegion : prevRegion;
+      if (target) showChronicle(delta > 0 ? 0 : target.chronicles.length - 1, target);
     }
 
     function enterRegion(id) {
@@ -196,7 +207,7 @@
       zoomTimerRef.current = window.setTimeout(() => {
         focusRef.current = 'atlas-region-title';
         setRegionId(id); setZoomRegionId(null); setTransitioning(false);
-      }, 760);
+      }, 600);
     }
 
     useEffect(() => () => { window.clearTimeout(timerRef.current); window.clearTimeout(zoomTimerRef.current); }, []);
@@ -245,8 +256,7 @@
         }
         if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && chronicleIndex != null) {
           event.preventDefault(); event.stopPropagation();
-          const next = chronicleIndex + (event.key === 'ArrowRight' ? 1 : -1);
-          if (next >= 0 && next < region.chronicles.length) showChronicle(next);
+          stepChronicle(event.key === 'ArrowRight' ? 1 : -1);
           return;
         }
         if (event.key !== 'Tab') return;
@@ -271,7 +281,7 @@
         h('div', { className: 'leadership-atlas__scene', role: 'main' },
           (scene === 'atlas' || scene === 'zoom') && h(AtlasMapView, { data, visited, onSelect: enterRegion, selectedId: zoomRegionId, zooming: scene === 'zoom' }),
           scene === 'region' && h(RegionView, { region, visited, onChronicle: showChronicle, onAtlas: showAtlas }),
-          scene === 'chronicle' && h(ChronicleView, { region, index: chronicleIndex, onChange: showChronicle, onRegion: () => showRegion(), onAtlas: showAtlas })
+          scene === 'chronicle' && h(ChronicleView, { region, index: chronicleIndex, prevRegion, nextRegion, onStep: stepChronicle, onRegion: () => showRegion(), onAtlas: showAtlas })
         ),
         h('div', { className: 'atlas-rotate-notice', role: 'status' }, h('span', { 'aria-hidden': 'true' }, '↻'), h('strong', null, 'Gire o dispositivo'), h('p', null, 'Esta experiência é melhor explorada no modo horizontal.'))
       )

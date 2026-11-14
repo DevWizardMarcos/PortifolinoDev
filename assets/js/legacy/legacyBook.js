@@ -188,6 +188,17 @@
   function ArchitectureDiagram(architecture) {
     const layout = architectureLayout(architecture);
     if (!layout) return EmptyRecord('Diagrama de arquitetura ainda não documentado.');
+    const wrapLabel = (label, maxLength) => String(label)
+      .split(/\s*\/\s*/)
+      .flatMap(segment => {
+        const words = segment.trim().split(/\s+/).filter(Boolean);
+        return words.reduce((lines, word) => {
+          const current = lines.at(-1);
+          if (!current || `${current} ${word}`.length > maxLength) lines.push(word);
+          else lines[lines.length - 1] = `${current} ${word}`;
+          return lines;
+        }, []);
+      });
     const paths = layout.edges.map(edge => {
       const from = layout.positions[edge.from];
       const to = layout.positions[edge.to];
@@ -197,7 +208,7 @@
     }).join('');
     const nodes = layout.nodes.map(node => {
       const position = layout.positions[node.id];
-      const lines = node.label.split(/\s*\/\s*/);
+      const lines = wrapLabel(node.label, architecture.expanded ? 18 : 15);
       const label = lines.map((line, index) => `<tspan x="0" y="${(index - (lines.length - 1) / 2) * 22}">${escapeHtml(line)}</tspan>`).join('');
       return `<g class="architecture-node" transform="translate(${position.x} ${position.y})"><rect x="${architecture.expanded ? -105 : -90}" y="-28" width="${architecture.expanded ? 210 : 180}" height="56" rx="5"/><text text-anchor="middle" dominant-baseline="middle">${label}</text></g>`;
     }).join('');
@@ -220,7 +231,7 @@
   function ContributorRecord(person) {
     const github = safeUrl(person.github);
     return `<article class="contributor-record">
-      <div class="contributor-seal">${person.avatar ? `<img src="${escapeHtml(person.avatar)}" alt="">` : '<span aria-hidden="true">◇</span>'}</div>
+      <div class="contributor-seal${person.symbolAvatar ? ' contributor-seal--symbol' : ''}">${person.avatar ? `<img src="${escapeHtml(person.avatar)}" alt="">` : '<span aria-hidden="true">◇</span>'}</div>
       <div><h3>${escapeHtml(person.name)}</h3><strong>${escapeHtml(person.role || 'Função não informada')}</strong>${person.contribution ? `<p>${escapeHtml(person.contribution)}</p>` : ''}
       ${person.responsibilities?.length ? `<ul>${person.responsibilities.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
       ${github ? `<a href="${github}" target="_blank" rel="noopener noreferrer">Visitar GitHub <span aria-hidden="true">↗</span></a>` : ''}</div>
@@ -232,10 +243,14 @@
     const creatorCount = contributors.filter(person => !person.honorary && !person.creditOnly).length;
     const honoraryCount = contributors.filter(person => person.honorary).length;
     const portrait = safeUrl(project.creatorPortrait);
+    const creators = contributors.filter(person => !person.honorary && !person.creditOnly && safeUrl(person.avatar));
+    const portraits = creators.length > 1
+      ? `<div class="contributors-portraits">${creators.map(person => `<figure class="contributors-portrait"><img src="${safeUrl(person.avatar)}" alt="Retrato de ${escapeHtml(person.name)}" loading="lazy"><figcaption>${escapeHtml(person.name)}</figcaption></figure>`).join('')}</div>`
+      : '';
     const introduction = `<div class="contributors-introduction">
-      ${portrait
+      ${portraits || (portrait
         ? `<figure class="contributors-portrait"><img src="${portrait}" alt="Retrato de DevWizardMarcos, criador da relíquia" loading="lazy"></figure>`
-        : '<span aria-hidden="true">◇</span>'}
+        : '<span aria-hidden="true">◇</span>')}
       <strong>${creatorCount ? `${creatorCount} ${creatorCount === 1 ? 'criador registrado' : 'criadores registrados'}` : 'Registro em preparação'}${honoraryCount ? ` · ${honoraryCount} menção honrosa` : ''}</strong>
       <p>As assinaturas e contribuições desta relíquia são preservadas juntas no mesmo registro.</p>
     </div>`;

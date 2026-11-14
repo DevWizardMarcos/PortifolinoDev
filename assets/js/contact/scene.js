@@ -14,6 +14,7 @@ export function createContactScene(section) {
     Object.entries(variants).forEach(([state, src]) => {
       const img = new Image();
       img.alt = '';
+      img.loading = 'lazy';
       img.src = src;
       img.dataset.variant = state;
       img.classList.toggle('is-active', state === initial);

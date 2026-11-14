@@ -129,6 +129,8 @@
       // O conselheiro aparece na cadeira ao clicar; o modal abre logo depois da entrada do avatar (ou na hora, se já estava lá).
       selectSeat: id => { const member = memberAt(id); setSelectedSeatId(id); setView('table'); revealAndOpen(member); },
       selectMember: id => { const member = COUNCIL_MEMBERS.find(item => item.id === id); if (!openable(member)) return; setSelectedSeatId(member.seatId); setView('table'); revealAndOpen(member); },
+      // Troca direta de conselheiro dentro do modal: sem espera de revelação.
+      goToMember: id => { const member = COUNCIL_MEMBERS.find(item => item.id === id); if (!openable(member)) return; window.clearTimeout(openTimer.current); setSelectedSeatId(member.seatId); setView('table'); setRevealedIds(current => (current.includes(member.id) ? current : [...current, member.id])); setOpenMemberId(member.id); },
       select: recordId => { const index = seatedRecords.findIndex(record => record.id === recordId); if (index >= 0) setSelectedSeatId(COUNCIL_SEATS[index].id); setOpenMemberId(null); setView('table'); },
       clear: () => { window.clearTimeout(openTimer.current); setSelectedSeatId(null); setOpenMemberId(null); if (reveal.persist === false) setRevealedIds([]); },
       showView: next => setView(next),
@@ -399,7 +401,7 @@
       ),
       CM && h(CM.Roster, { onSelect: council.selectMember, selectedId: openMember?.id }),
       !selectedSeat && h('p', { className: 'voice-council__hint' }, 'Clique em uma cadeira para ver quem a ocupa e conhecer sua história.'),
-      openMember && CM && h(CM.MemberModal, { key: openMember.id, member: openMember, records, onClose: council.closeMember || council.clear, onOpenRecord, backRef })
+      openMember && CM && h(CM.MemberModal, { key: openMember.id, member: openMember, records, onClose: council.closeMember || council.clear, onOpenRecord, onNavigate: council.goToMember, backRef })
     );
   }
 

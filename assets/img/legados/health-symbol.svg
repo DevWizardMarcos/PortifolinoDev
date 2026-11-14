@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Símbolo de saúde</title>
+  <circle cx="64" cy="64" r="58" fill="#e9fbfa" stroke="#0b8589" stroke-width="7"/>
+  <path d="M64 105C47 89 27 76 27 52c0-17 20-27 37-9 17-18 37-8 37 9 0 24-20 37-37 53Z" fill="#0b8589"/>
+  <path d="M55 47h18v16h16v18H73v16H55V81H39V63h16Z" fill="#fff"/>
+</svg>

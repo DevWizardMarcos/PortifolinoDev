@@ -30,7 +30,6 @@
     const light = side === 'light';
     return h('figure', { className: `chess-profile chess-profile--${side}${active ? ' is-active' : ''}` },
       h('header', { className: 'chess-profile__title' },
-        h('span', { className: 'chess-profile__emblem', 'aria-hidden': 'true' }, light ? '☀' : '☾'),
         h('strong', null, light ? 'Aline' : 'Alice'),
         h('small', null, light ? 'Guardiã da Luz' : 'Guardiã da Sombra')
       ),
