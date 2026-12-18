@@ -1,17 +1,55 @@
-# bastidores (backend/): saídas geradas e cache do Python
+# ============================================================
+# Este arquivo diz ao Git o que NÃO deve ir para o GitHub.
+# Como o repositório é público, tudo que for pessoal ou secreto
+# precisa estar aqui ANTES de eu fazer "git add".
+# ============================================================
+
+# --- SEGREDOS (nunca subir!) ---
+# Aqui ficam minhas senhas (ex.: senha de app do Gmail do formulário).
+# Só existe na minha máquina e nas variáveis de ambiente da Vercel.
+# O modelo sem senhas é o backend/.env.example, esse pode subir.
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# --- Arquivos de teste/saída do backend (Python) ---
 backend/output/
 __pycache__/
 *.pyc
-.env
-.env.local
+# Ambiente virtual do Python: pesado e é só da minha máquina.
+.venv/
+venv/
+node_modules/
 
-# capturas/rascunhos temporários na raiz
+# --- Lixo local que não interessa a ninguém ---
+# Logs de erro do navegador/editor.
+*.log
+debug.log
+# Configurações do meu VS Code.
+.vscode/
+# Anotações e inspirações pessoais.
+Inpiracao/
+lembrete.ts
+.DS_Store
+Thumbs.db
+
+# --- Páginas salvas (ex.: "Salvar como" do LinkedIn) ---
+# Elas trazem dados de outras pessoas. Nunca subir.
+*_files/
+*LinkedIn*.html
+
+# --- Capturas e rascunhos temporários na raiz ---
 /_*.png
 /_*.py
 
-# capturas brutas do tour da Infinity School (as versões otimizadas ficam em assets/img/Jornada/infinity/)
+# --- Material bruto grande ---
+# Capturas brutas do tour da Infinity School (as versões otimizadas
+# ficam em assets/img/Jornada/infinity/ e essas sim vão pro GitHub).
 assets/img/Portais/Tour/
+
+# --- Ferramentas de IA e prévias geradas por scripts ---
 .claude
-# pré-visualizações do script de sprites do leão
 scripts/.lion-preview/
 scripts/.council-preview/
