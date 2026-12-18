@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://devwizardmarcos.github.io/PortifolinoDev/sitemap.xml
+Sitemap: https://portifolinodev.vercel.app/sitemap.xml
