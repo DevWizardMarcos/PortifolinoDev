@@ -74,9 +74,24 @@
 
 <body>
   <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+  <!-- =================================================================
+       GUIA DA PÁGINA (pra eu me achar aqui):
+       A página é uma sequência de seções, de cima para baixo:
+         1. banner ........ o topo com meu nome e o menu
+         2. sobre-mim ..... a apresentação sobre mim
+         3. jornada ....... os capítulos da minha trajetória
+         4. arsenal ....... as tecnologias que eu uso
+         5. legados ....... os meus projetos
+         6. contato ....... o formulário e os meus links
+       Os textos que aparecem no site estão aqui. Os projetos ficam em
+       assets/js/data/legacyProjects.js e o visual em assets/css/.
+       Meu email de contato aparece em alguns lugares (procurar por
+       "mailto:"). Se eu trocar, trocar em todos.
+       ================================================================= -->
   <main id="conteudo-principal">
 
   <!--Banner-->
+  <!-- 1. BANNER: o topo da página, com meu nome, o menu e os botões. -->
   <section id="banner">
     <header class="hero-header" id="hero-header">
       <nav class="hero-nav" aria-label="Navegação principal">
@@ -157,6 +172,7 @@
 
   <!-- Sobre: o autor por trás dos legados -->
   <div class="author-transition" aria-hidden="true"></div>
+  <!-- 2. SOBRE MIM: minha apresentação. Texto e foto ficam aqui. -->
   <section id="sobre-mim" class="author-section" aria-labelledby="about-title">
     <div class="author-composition">
       <header class="author-heading" data-author-reveal>
@@ -209,6 +225,8 @@
     </div>
   </section>
   <!-- Conteúdo anterior preservado, fora da apresentação -->
+  <!-- Seção antiga: está escondida (hidden) e não aparece no site.
+       Só apagar se eu tiver certeza de que não preciso mais dela. -->
   <section class="sobre-legado" hidden aria-hidden="true">
 
     <div class="container d-flex flex-column align-items-center" id="sessao-SobreMim">
@@ -354,6 +372,9 @@
   <!-- Minha Jornada — Os Portais do Tempo.
        Sem JavaScript, os portais são âncoras e todos os capítulos ficam visíveis abaixo deles.
        Conteúdo baseado apenas na trajetória registrada em "Sobre o Personagem" e nos projetos do Salão. -->
+  <!-- 3. JORNADA: os capítulos da minha trajetória (os portais).
+       Cada "journey-chapter" abaixo é um capítulo. Os dados extras dos
+       capítulos ficam em assets/js/data/journeyChapters.js. -->
   <section id="jornada" class="journey-portals" aria-labelledby="journey-title">
     <div class="journey-portals__atmosphere" aria-hidden="true"></div>
     <header class="journey-portals__header">
@@ -652,6 +673,8 @@
   </section>
 
   <!-- Salão dos Legados -->
+  <!-- 4. ARSENAL: as tecnologias que eu uso (a biblioteca de feitiços).
+       A lista de tecnologias é montada pelo assets/js/script.js. -->
   <section class="spell-library" id="arsenal-skills" aria-labelledby="spell-library-title" data-library-state="idle">
     <div class="spell-library__atmosphere" aria-hidden="true"></div>
     <header class="spell-library__header">
@@ -691,6 +714,8 @@
     </p>
   </section>
 
+  <!-- 5. LEGADOS: os meus projetos. Os detalhes de cada um vêm de
+       assets/js/data/legacyProjects.js (veja o guia no começo dele). -->
   <section id="legados" class="legacy-hall legacy-world" aria-labelledby="legacy-title" data-legacy-state="hall">
     <div class="legacy-overlay" aria-hidden="true"></div>
     <div class="hall-depth-layers" aria-hidden="true">
@@ -866,6 +891,9 @@
     </div>
   </section>
 
+  <!-- 6. CONTATO: o formulário (pergaminho) e meus links.
+       A lógica do formulário está em assets/js/contact/form.js e o meu
+       email/LinkedIn em assets/js/contact/config.js. -->
   <section id="contato" class="contact-section" aria-labelledby="contact-section-title" data-status="idle"
     data-contact-state="closed">
     <div class="contact-heading">

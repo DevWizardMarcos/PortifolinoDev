@@ -1,7 +1,25 @@
+// =====================================================================
+// ARQUIVO: assets/js/contact/form.js  (o formulário de contato)
+//
+// O que faz, em resumo:
+//  1. Confere se o visitante preencheu nome, email e mensagem direito.
+//  2. Manda a mensagem para o meu email usando o serviço FormSubmit.
+//  3. Se o envio falhar, abre o programa de email do visitante com a
+//     mensagem já escrita (plano B).
+//  4. Mexe na animação da coruja/pena conforme o que está acontecendo.
+//
+// Pra eu lembrar: este arquivo NÃO usa o backend/app.py. Ele fala
+// direto com o FormSubmit.
+// =====================================================================
+
+// O email que recebe as mensagens do site. Se eu trocar, o FormSubmit
+// manda um email de ativação para o novo endereço e eu preciso confirmar.
 const CONTACT_EMAIL = "mp718887@gmail.com";
 
 // Serviço estático (sem backend próprio): FormSubmit entrega a mensagem no email.
 // Na primeira vez, o FormSubmit envia um email de ativação para CONTACT_EMAIL.
+// Envia a mensagem pela internet. Se demorar mais de 20 segundos, desiste
+// (o número 20000 abaixo são milissegundos).
 export async function submitContact(payload) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
@@ -34,6 +52,8 @@ function openMailto(payload) {
   window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Contato pelo portfólio")}&body=${encodeURIComponent(body)}`;
 }
 
+// Liga o formulário na tela: validações, animações e o botão de enviar.
+// "section" é a área de contato do site e "scene" controla a coruja e a pena.
 export function setupContactForm(section, scene) {
   const form = section.querySelector("form");
   const button = form.querySelector('button[type="submit"]');
@@ -48,6 +68,8 @@ export function setupContactForm(section, scene) {
     status = value;
     scene.state(value);
   };
+  // Confere um campo e mostra a mensagem de erro embaixo dele, se tiver.
+  // Mudar as regras (tamanho mínimo etc.) é aqui.
   function validate(field) {
     const value = field.value.trim();
     let error = "";
@@ -88,6 +110,9 @@ export function setupContactForm(section, scene) {
   });
   form.noValidate = true;
   button.disabled = false;
+  // Roda quando o visitante clica em "Selar e enviar".
+  // Ordem: valida tudo -> trava o formulário -> envia -> mostra sucesso
+  // ou erro -> destrava o formulário.
   async function handleSubmit(event) {
     event.preventDefault();
     if (status === "submitting") return;
@@ -127,6 +152,7 @@ export function setupContactForm(section, scene) {
       }, 7000);
     } catch (error) {
       setStatus("error");
+      // Deu erro no envio: usa o plano B e abre o email do visitante.
       feedback.textContent = "Não foi possível enviar agora. Abrindo seu email para enviar a carta…";
       openMailto(payload);
     } finally {
