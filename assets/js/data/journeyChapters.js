@@ -245,8 +245,18 @@ return [
       },
     ],
     projects: [
-      { name: 'Behorner-Control', description: 'Sistema em desenvolvimento para centralizar o controle dos laboratórios da Infinity School.' },
-      { name: 'Hackathon', description: 'Vitrine para alunos publicarem projetos e empresas conhecerem talentos, começando por uma base de autenticação segura em FastAPI.' },
+      {
+        name: 'Behorner-Control',
+        description: 'Sistema em desenvolvimento para centralizar o controle dos laboratórios da Infinity School.',
+        live: 'https://behonder-control.vercel.app/',
+        github: 'https://github.com/DevWizardMarcos/Infinity-Control',
+      },
+      {
+        name: 'Hackathon',
+        description: 'Vitrine para alunos publicarem projetos e empresas conhecerem talentos, começando por uma base de autenticação segura em FastAPI.',
+        live: 'https://frontend-rho-eight-03ejh0t1kg.vercel.app/login',
+        github: 'https://github.com/DevWizardMarcos/HACKTHON/tree/main',
+      },
       {
         name: 'Infinity Open',
         description: 'Landing page de evento com apresentação da programação e fluxo direto de inscrição pelo WhatsApp.',
