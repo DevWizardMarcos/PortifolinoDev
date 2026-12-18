@@ -2,7 +2,7 @@
   <img src="bannerPrincipalDev.png" alt="DevWizard — portfólio de Marcos Simões, desenvolvedor Front-End" width="100%" />
 </p>
 
-<h1 align="center">🧙 DevWizard — Portfólio de Marcos Simões</h1>
+<h1 align="center">DevWizard — Portfólio de Marcos Simões</h1>
 
 <p align="center">
   <strong>Front-End Developer</strong> · Interfaces modernas onde design, código e experiência se encontram.<br/>
@@ -106,7 +106,7 @@ Um formulário de contato **de verdade**, dentro de um pergaminho animado:
 
 ---
 
-## ✨ Cenas interativas
+## Cenas interativas
 
 Além das seções, o site tem cenas animadas, cada uma com um arquivo próprio e documentado:
 
@@ -120,11 +120,11 @@ Além das seções, o site tem cenas animadas, cada uma com um arquivo próprio 
 | **Estandarte das Vozes** | Biblioteca dos Aprendizes e Conselho da Guilda: depoimentos de quem aprendeu comigo | React + [dados separados](assets/js/data/voiceRecords.js) |
 | **Tour 360° da Infinity School** | Visita à escola em fotos esféricas dentro das memórias | Marzipano |
 
-> 🔒 **Detalhe que eu considero importante:** os depoimentos só aparecem se houver **autorização documentada** de quem escreveu, e cada registro controla se o nome pode ou não ser exibido. A regra está no código ([`voiceRecords.js`](assets/js/data/voiceRecords.js)), não só na intenção.
+> **Detalhe que eu considero importante:** os depoimentos só aparecem se houver **autorização documentada** de quem escreveu, e cada registro controla se o nome pode ou não ser exibido. A regra está no código ([`voiceRecords.js`](assets/js/data/voiceRecords.js)), não só na intenção.
 
 ---
 
-## 🧠 Decisões técnicas (o "como" por trás do visual)
+## Decisões técnicas (o "como" por trás do visual)
 
 **Aprimoramento progressivo.** O conteúdo é HTML semântico que funciona sem JavaScript. O JS entra para melhorar a experiência, não para a página existir. Em várias seções, sem JS tudo continua visível e navegável por âncoras.
 
@@ -144,7 +144,7 @@ Além das seções, o site tem cenas animadas, cada uma com um arquivo próprio 
 
 ---
 
-## 🧰 Stack
+## Stack
 
 | Camada | Tecnologias |
 |---|---|
@@ -158,7 +158,7 @@ Além das seções, o site tem cenas animadas, cada uma com um arquivo próprio 
 
 ---
 
-## 🏆 Projetos em destaque
+## Projetos em destaque
 
 Uma amostra dos 16 projetos do Salão dos Legados. Cada um tem página própria dentro do site, com problema, arquitetura e decisões.
 
@@ -215,7 +215,7 @@ Os outros projetos (Code Stone, Portfólio Alice, Wayne, Deadpool, StarBucks, Ho
 
 ---
 
-## 📂 Estrutura do repositório
+## Estrutura do repositório
 
 ```text
 PortifolinoDev/
@@ -238,7 +238,7 @@ PortifolinoDev/
 
 ---
 
-## 🚀 Como rodar localmente
+## Como rodar localmente
 
 O portfólio é estático: não precisa instalar nada para ver o site.
 
@@ -290,9 +290,8 @@ python backend/tests/eyes_test.py                                # valida o olha
 
 Estou aberto a oportunidades como **Desenvolvedor Front-End**.
 
-- 💼 [LinkedIn — Marcos Simões](https://www.linkedin.com/in/marcos-simoes-ms/)
-- 🐙 [GitHub — DevWizardMarcos](https://github.com/DevWizardMarcos)
-- ✉️ [mp718887@gmail.com](mailto:mp718887@gmail.com)
-- 📝 Ou use o formulário na seção [Contato](https://portifolinodev.vercel.app/#contato) do site.
+- [LinkedIn — Marcos Simões](https://www.linkedin.com/in/marcos-simoes-ms/)
+- [mp718887@gmail.com](mailto:mp718887@gmail.com)
+- Ou use o formulário na seção [Contato](https://portifolinodev.vercel.app/#contato) do site.
 
-<p align="center"><sub>Feito à mão, com código, café e um pouco de magia. ✨</sub></p>
+<p align="center"><sub>Feito à mão, com código, café e um pouco de magia. </sub></p>
