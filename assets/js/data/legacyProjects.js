@@ -1,4 +1,30 @@
 /*
+ * COMO ADICIONAR OU EDITAR UM PROJETO (guia pra mim):
+ *
+ *  - Este arquivo é uma grande lista. Cada bloco entre { } é um projeto
+ *    que aparece no livro de projetos do site.
+ *  - Para ADICIONAR um projeto novo: copio um bloco inteiro de um projeto
+ *    parecido, colo logo depois (com vírgula no fim) e troco os textos.
+ *  - Os campos principais de cada projeto são:
+ *      id / slug ........ o "nome interno" (sem espaço, sem acento, único)
+ *      title ............ o nome que aparece no site
+ *      year ............. o ano
+ *      category ......... o tipo (usado nos filtros, ex.: "full-stack")
+ *      categoryLabel .... o nome bonito do tipo
+ *      status ........... "development" (em construção) ou o que já estiver
+ *                         usado nos outros projetos
+ *      summary .......... o resumo do projeto
+ *      purpose / problem / objective ... propósito, problema e objetivo
+ *      accentColor ...... a cor de destaque do projeto
+ *      techGroups ....... as tecnologias usadas e por que escolhi cada uma
+ *  - Os links e as imagens de cada projeto ficam nos blocos mais abaixo,
+ *    dentro do mesmo projeto. Imagens ficam em assets/img/Projetos/.
+ *  - CUIDADO: aspas e vírgulas! Se esquecer uma vírgula entre os blocos,
+ *    o livro inteiro pode parar de funcionar. Depois de mexer, abrir o
+ *    site e conferir.
+ *  - Não colocar aqui senhas, chaves ou dados de outras pessoas: o
+ *    repositório é público.
+ *
  * Conteúdo editorial do livro de projetos.
  * As cartas do Salão continuam usando a fonte existente em script.js.
  * Adicione aqui os detalhes de novas relíquias sem criar uma nova interface.
